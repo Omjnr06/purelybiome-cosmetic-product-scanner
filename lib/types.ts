@@ -1,5 +1,5 @@
 
-export type Product = {
+    export type Product = {
     barcode: string;
     name: string;
     brand?: string;
