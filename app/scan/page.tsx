@@ -1,25 +1,30 @@
 "use client";
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Product } from '../../lib/types';
-import ProductCard from './components/ProductCard';
+import ProductCard from '@/app/scan/components/ProductCard'; 
+
+const DynamicScanner = dynamic(() => import('./Scanner'), { ssr: false });
 
 export default function ScanPage() {
   const [barcodeInput, setBarcodeInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(true); 
 
-  const handleManualLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!barcodeInput.trim()) return;
+  const processBarcode = async (barcodeToLookup: string) => {
+    if (!barcodeToLookup.trim()) return;
 
     setLoading(true);
     setError(null);
     setProduct(null);
+    setIsScanning(false); 
+    setBarcodeInput(barcodeToLookup);
 
     try {
-      const res = await fetch(`/api/product/${barcodeInput.trim()}`);
+      const res = await fetch(`/api/product/${barcodeToLookup.trim()}`);
       if (!res.ok) throw new Error('Failed to resolve route API');
       
       const data: Product = await res.json();
@@ -31,15 +36,33 @@ export default function ScanPage() {
     }
   };
 
+  const handleManualLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    processBarcode(barcodeInput);
+  };
+
   return (
     <div style={{ maxWidth: '600px', margin: '40px auto', padding: '0 20px', textAlign: 'center' }}>
       <h1>Cosmetic Barcode Scanner</h1>
-      <p style={{ color: '#666' }}>[Webcam Offline Mode] Enter a barcode string manually to test the UI pipeline.</p>
       
-      <form onSubmit={handleManualLookup} style={{ margin: '24px 0', display: 'flex', gap: '10px', justifyContent: 'center' }}>
+      {isScanning ? (
+        <div style={{ margin: '20px 0' }}>
+          <DynamicScanner onScanSuccess={processBarcode} />
+          <p style={{ marginTop: '10px', color: '#666' }}>Point your phone camera at the barcode</p>
+        </div>
+      ) : (
+        <button 
+          onClick={() => setIsScanning(true)}
+          style={{ marginBottom: '20px', padding: '8px 16px', borderRadius: '6px', background: '#333', color: '#fff', border: 'none', cursor: 'pointer' }}
+        >
+          Scan Another Product
+        </button>
+      )}
+
+      <form onSubmit={handleManualLookup} style={{ margin: '24px 0', display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
         <input
           type="text"
-          placeholder="e.g. 03606000537316"
+          placeholder="Type barcode manually..."
           value={barcodeInput}
           onChange={(e) => setBarcodeInput(e.target.value)}
           style={{ padding: '10px 14px', borderRadius: '6px', border: '1px solid #ccc', width: '250px' }}
@@ -49,7 +72,7 @@ export default function ScanPage() {
           disabled={loading}
           style={{ padding: '10px 20px', borderRadius: '6px', background: '#0070f3', color: '#fff', border: 'none', cursor: 'pointer' }}
         >
-          {loading ? 'Searching...' : 'Lookup Barcode'}
+          {loading ? 'Searching...' : 'Lookup'}
         </button>
       </form>
 
