@@ -27,7 +27,7 @@ export async function lookupBarcode(barcode: string): Promise<Product> {
     return {
       barcode,
       name: p.product_name || "Unknown Product",
-      brand: p.brands || "Unknown Brand",
+      brand: p.brands || undefined,
       imageUrl: p.image_url || null, 
       ingredients: ingredientsText,
       allergens: cleanAllergens,
