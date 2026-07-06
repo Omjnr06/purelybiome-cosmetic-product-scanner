@@ -16,7 +16,7 @@ export async function lookupBarcode(barcode: string): Promise<Product> {
     }
 
     const p = data.product;
-    
+
     const rawAllergens: string[] = p.allergens_tags || [];
     const cleanAllergens = rawAllergens.map(tag => tag.replace(/^[a-z]{2}:/, ''));
 
@@ -28,7 +28,7 @@ export async function lookupBarcode(barcode: string): Promise<Product> {
       barcode,
       name: p.product_name || "Unknown Product",
       brand: p.brands || "Unknown Brand",
-      imageUrl: p.image_url || null, // explicit null if missing
+      imageUrl: p.image_url || null, 
       ingredients: ingredientsText,
       allergens: cleanAllergens,
       found: true

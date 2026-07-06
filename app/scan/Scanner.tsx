@@ -13,10 +13,17 @@ export default function Scanner({ onScanSuccess }: ScannerProps) {
   useEffect(() => {
     scannerRef.current = new Html5QrcodeScanner(
       "reader",
-      { fps: 10, qrbox: { width: 250, height: 150 } },
+      { 
+        fps: 10, 
+        qrbox: { width: 300, height: 150 },
+        videoConstraints: {
+          facingMode: "environment",
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        }
+      },
       false
     );
-
     scannerRef.current.render(
       (decodedText) => {
         if (scannerRef.current) {
