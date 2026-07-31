@@ -31,8 +31,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       
       <div className={styles.content}>
         {product.brand && <span className={styles.brand}>{product.brand}</span>}
-        <h2 className={styles.name}>{product.name}</h2>
-        <p className={styles.barcodeText}>Barcode: {product.barcode}</p>
+        <h2 className={styles.name}>{product.name || 'Scanned Product'}</h2>
+        {product.barcode && <p className={styles.barcodeText}>Barcode: {product.barcode}</p>}
         
         {hasAllergens && (
           <div style={{ marginTop: '16px', padding: '12px', background: '#ffebee', borderLeft: '4px solid #f44336', borderRadius: '4px' }}>
